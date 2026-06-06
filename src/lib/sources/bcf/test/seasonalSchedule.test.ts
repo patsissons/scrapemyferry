@@ -1,10 +1,13 @@
-import dayjs from 'dayjs'
+import { headers } from '../config'
 import { seasonalSchedule } from '../seasonalSchedule'
 import fixture from './fixtures/routes-fares/schedules/seasonal.json'
 
-jest.mock('axios')
+jest.mock('axios-cookiejar-support')
 
-const axiosMock = jest.requireMock('axios').default as jest.Mock
+const axiosMock = jest.fn()
+const axiosCookiejarSupportWrapperMock = jest.requireMock(
+  'axios-cookiejar-support',
+).wrapper as jest.Mock
 
 describe('Seasonal Schedule', () => {
   function scrape({
@@ -19,6 +22,9 @@ describe('Seasonal Schedule', () => {
 
   beforeEach(() => {
     axiosMock.mockResolvedValue({ data: fixture })
+    axiosCookiejarSupportWrapperMock.mockImplementation(() => ({
+      get: axiosMock,
+    }))
   })
 
   it('returns the seasonal schedule for the provided route', async () => {
@@ -27,7 +33,8 @@ describe('Seasonal Schedule', () => {
     const url =
       'https://www.bcferries.com/routes-fares/schedules/seasonal/HSB-LNG'
 
-    expect(axiosMock).toHaveBeenCalledWith(url)
+    expect(axiosCookiejarSupportWrapperMock).toHaveBeenCalledOnce()
+    expect(axiosMock).toHaveBeenCalledWith(url, { headers })
     expect(result).toStrictEqual({
       url,
       days: [
@@ -411,6 +418,7 @@ describe('Seasonal Schedule', () => {
 
     expect(axiosMock).toHaveBeenCalledWith(
       'https://www.bcferries.com/routes-fares/schedules/seasonal/TSW-DUK',
+      { headers },
     )
   })
 })

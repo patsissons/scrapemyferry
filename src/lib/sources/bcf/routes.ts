@@ -1,6 +1,7 @@
 import scrapeIt from 'scrape-it'
 import type { Routes } from '../types'
 import { baseUrl, routesUrl } from './urls'
+import { scrapeUrlWithCookies } from './scrapeUrl'
 
 interface RoutesData {
   regionNames: string[]
@@ -19,7 +20,7 @@ interface RoutesData {
 
 export function routes() {
   const url = routesUrl()
-  return scrapeIt<RoutesData>(url, {
+  return scrapeUrlWithCookies<RoutesData>(url, {
     regionNames: {
       listItem: '#schedulesList header > span',
     },

@@ -1,6 +1,7 @@
 import scrapeIt from 'scrape-it'
 import type { DailySchedule } from '../types'
 import { dailyScheduleUrl } from './urls'
+import { scrapeUrlWithCookies } from './scrapeUrl'
 
 interface DailyScheduleData {
   dailySchedule: {
@@ -13,7 +14,7 @@ interface DailyScheduleData {
 
 export function dailySchedule(from: string, to: string, date?: string) {
   const url = dailyScheduleUrl(from, to, date)
-  return scrapeIt<DailyScheduleData>(url, {
+  return scrapeUrlWithCookies<DailyScheduleData>(url, {
     dailySchedule: {
       listItem: '#dailyScheduleTableOnward > tbody > tr',
       data: {

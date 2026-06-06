@@ -1,9 +1,13 @@
+import { headers } from '../config'
 import { dailySchedule } from '../dailySchedule'
 import fixture from './fixtures/routes-fares/schedules/daily.json'
 
-jest.mock('axios')
+jest.mock('axios-cookiejar-support')
 
-const axiosMock = jest.requireMock('axios').default as jest.Mock
+const axiosMock = jest.fn()
+const axiosCookiejarSupportWrapperMock = jest.requireMock(
+  'axios-cookiejar-support',
+).wrapper as jest.Mock
 
 describe('Daily Schedule', () => {
   function scrape() {
@@ -12,6 +16,9 @@ describe('Daily Schedule', () => {
 
   beforeEach(() => {
     axiosMock.mockResolvedValue({ data: fixture })
+    axiosCookiejarSupportWrapperMock.mockImplementation(() => ({
+      get: axiosMock,
+    }))
   })
 
   it('returns the daily schedule for the provided route and date', async () => {
@@ -20,7 +27,8 @@ describe('Daily Schedule', () => {
     const url =
       'https://www.bcferries.com/routes-fares/schedules/daily/HSB-LNG?scheduleDate=01/01/2025'
 
-    expect(axiosMock).toHaveBeenCalledWith(url)
+    expect(axiosCookiejarSupportWrapperMock).toHaveBeenCalledOnce()
+    expect(axiosMock).toHaveBeenCalledWith(url, { headers })
     expect(result).toStrictEqual({
       url,
       sailings: [

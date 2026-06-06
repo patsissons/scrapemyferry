@@ -1,6 +1,7 @@
 import scrapeIt from 'scrape-it'
 import type { SeasonalSchedule } from '../types'
 import { seasonalScheduleUrl } from './urls'
+import { scrapeUrlWithCookies } from './scrapeUrl'
 
 interface SeasonalScheduleData {
   seasonalSchedule: {
@@ -18,7 +19,7 @@ interface SeasonalScheduleData {
 
 export function seasonalSchedule(from: string, to: string) {
   const url = seasonalScheduleUrl(from, to)
-  return scrapeIt<SeasonalScheduleData>(url, {
+  return scrapeUrlWithCookies<SeasonalScheduleData>(url, {
     seasonalSchedule: {
       selector: '#seasonalSchedulesForm table.table-seasonal-schedule',
       eq: 0,

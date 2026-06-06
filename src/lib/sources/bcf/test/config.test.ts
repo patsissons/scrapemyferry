@@ -1,4 +1,4 @@
-import { baseUrl, bookingPath, config, tz, tzOffset } from '../config'
+import { baseUrl, bookingPath, config, headers, tz, tzOffset } from '../config'
 
 describe('BCF Config', () => {
   describe('baseUrl', () => {
@@ -12,6 +12,7 @@ describe('BCF Config', () => {
       expect(config).toStrictEqual({
         baseUrl,
         bookingPath,
+        headers,
         tz,
         tzOffset,
       })

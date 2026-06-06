@@ -5,8 +5,14 @@ module.exports = {
   roots: ['<rootDir>/src'],
   testMatch: ['**/tests/**/*.ts', '**/?(*.)+(spec|test).ts'],
   transform: {
-    '^.+\\.ts$': 'ts-jest',
+    '^.+\\.(ts|js)$': [
+      'ts-jest',
+      { isolatedModules: true, tsconfig: { allowJs: true } },
+    ],
   },
+  transformIgnorePatterns: [
+    '/node_modules/(?!(\\.pnpm/)?(axios-cookiejar-support|agent-base)[@/])',
+  ],
   moduleFileExtensions: ['ts', 'js', 'json', 'node'],
   collectCoverageFrom: ['src/**/*.ts', '!src/**/*.d.ts', '!src/**/tests/**'],
   coverageDirectory: 'coverage',

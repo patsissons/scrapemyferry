@@ -5,7 +5,7 @@ A node library to scrape the [BC Ferries website](https://www.bcferries.com/) fo
 ## Installation
 
 ```sh
-pnpm add wheremyferry
+pnpm add scrapemyferry
 ```
 
 ## Getting started

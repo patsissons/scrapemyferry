@@ -2,12 +2,12 @@ import { headers } from '../config'
 import { routes } from '../routes'
 import fixture from './fixtures/routes-fares/schedules.json'
 
-jest.mock('axios-cookiejar-support')
+jest.mock('../cookiejar')
 
-const axiosMock = jest.fn()
-const axiosCookiejarSupportWrapperMock = jest.requireMock(
-  'axios-cookiejar-support',
-).wrapper as jest.Mock
+const axiosGetMock = jest.fn()
+const wrapWithCookiesMock = jest.requireMock('../cookiejar')
+  .wrapWithCookies as jest.Mock
+wrapWithCookiesMock.mockImplementation(() => ({ get: axiosGetMock }))
 
 describe('Routes', () => {
   function scrape() {
@@ -15,10 +15,8 @@ describe('Routes', () => {
   }
 
   beforeEach(() => {
-    axiosMock.mockResolvedValue({ data: fixture })
-    axiosCookiejarSupportWrapperMock.mockImplementation(() => ({
-      get: axiosMock,
-    }))
+    axiosGetMock.mockResolvedValue({ data: fixture })
+    wrapWithCookiesMock.mockImplementation(() => ({ get: axiosGetMock }))
   })
 
   it('returns routes from the route fares schedules page', async () => {
@@ -26,8 +24,8 @@ describe('Routes', () => {
 
     const url = 'https://www.bcferries.com/routes-fares/schedules'
 
-    expect(axiosCookiejarSupportWrapperMock).toHaveBeenCalledOnce()
-    expect(axiosMock).toHaveBeenCalledWith(url, { headers })
+    expect(wrapWithCookiesMock).toHaveBeenCalledOnce()
+    expect(axiosGetMock).toHaveBeenCalledWith(url, { headers })
     expect(result).toStrictEqual({
       url,
       regions: [

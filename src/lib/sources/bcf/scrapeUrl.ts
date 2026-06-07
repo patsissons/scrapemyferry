@@ -1,9 +1,9 @@
 import axios from 'axios'
-import { wrapper } from 'axios-cookiejar-support'
 import * as Cheerio from 'cheerio'
 import scrapeIt from 'scrape-it'
 import { CookieJar } from 'tough-cookie'
 import { config } from './config'
+import { wrapWithCookies } from './cookiejar'
 
 const { headers } = config
 
@@ -22,11 +22,11 @@ export async function scrapeUrl<T>(
 
   const jar = new CookieJar()
 
-  const client = wrapper(
+  const client = wrapWithCookies(
     axios.create({
       jar,
       withCredentials: true, // Forces passing credentials cross-origin
-    }),
+    } as never),
   )
 
   const { url } = urlOrOpts

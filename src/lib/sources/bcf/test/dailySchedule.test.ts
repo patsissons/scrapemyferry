@@ -2,12 +2,12 @@ import { headers } from '../config'
 import { dailySchedule } from '../dailySchedule'
 import fixture from './fixtures/routes-fares/schedules/daily.json'
 
-jest.mock('axios-cookiejar-support')
+jest.mock('../cookiejar')
 
-const axiosMock = jest.fn()
-const axiosCookiejarSupportWrapperMock = jest.requireMock(
-  'axios-cookiejar-support',
-).wrapper as jest.Mock
+const axiosGetMock = jest.fn()
+const wrapWithCookiesMock = jest.requireMock('../cookiejar')
+  .wrapWithCookies as jest.Mock
+wrapWithCookiesMock.mockImplementation(() => ({ get: axiosGetMock }))
 
 describe('Daily Schedule', () => {
   function scrape() {
@@ -15,10 +15,8 @@ describe('Daily Schedule', () => {
   }
 
   beforeEach(() => {
-    axiosMock.mockResolvedValue({ data: fixture })
-    axiosCookiejarSupportWrapperMock.mockImplementation(() => ({
-      get: axiosMock,
-    }))
+    axiosGetMock.mockResolvedValue({ data: fixture })
+    wrapWithCookiesMock.mockImplementation(() => ({ get: axiosGetMock }))
   })
 
   it('returns the daily schedule for the provided route and date', async () => {
@@ -27,8 +25,8 @@ describe('Daily Schedule', () => {
     const url =
       'https://www.bcferries.com/routes-fares/schedules/daily/HSB-LNG?scheduleDate=01/01/2025'
 
-    expect(axiosCookiejarSupportWrapperMock).toHaveBeenCalledOnce()
-    expect(axiosMock).toHaveBeenCalledWith(url, { headers })
+    expect(wrapWithCookiesMock).toHaveBeenCalledOnce()
+    expect(axiosGetMock).toHaveBeenCalledWith(url, { headers })
     expect(result).toStrictEqual({
       url,
       sailings: [

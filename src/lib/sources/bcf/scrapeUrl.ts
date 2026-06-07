@@ -1,11 +1,25 @@
 import axios from 'axios'
-import { wrapper } from 'axios-cookiejar-support'
 import * as Cheerio from 'cheerio'
 import scrapeIt from 'scrape-it'
 import { CookieJar } from 'tough-cookie'
 import { config } from './config'
 
 const { headers } = config
+
+// axios-cookiejar-support is ESM-only since v7, so we can't statically
+// import it from this CJS build. The Function ctor prevents TS from
+// downleveling the dynamic import() to a require() at compile time.
+let cookiejarSupportPromise:
+  | Promise<typeof import('axios-cookiejar-support')>
+  | undefined
+function loadCookiejarSupport() {
+  if (!cookiejarSupportPromise) {
+    cookiejarSupportPromise = Function(
+      'return import("axios-cookiejar-support")',
+    )() as Promise<typeof import('axios-cookiejar-support')>
+  }
+  return cookiejarSupportPromise
+}
 
 interface ScrapeUrlOptions {
   url: string
@@ -20,6 +34,7 @@ export async function scrapeUrl<T>(
     return scrapeIt<T>(urlOrOpts, opts)
   }
 
+  const { wrapper } = await loadCookiejarSupport()
   const jar = new CookieJar()
 
   const client = wrapper(
